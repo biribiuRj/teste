@@ -1,0 +1,26 @@
+services:
+  frankmega:
+    build: .
+    container_name: frankmega
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      APP__BASE_URL: https://frankmega.example.com
+      APP__STRICT_SECURITY: "true"
+      APP__ALLOW_INITIAL_SETUP: "true"
+      APP__FILES_DIRECTORY: /data/files
+      ConnectionStrings__DefaultConnection: Data Source=/data/app.db
+    volumes:
+      - /var/lib/frankmega:/data
+    ports:
+      - "8080:8080"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared
+    restart: unless-stopped
+    command: tunnel run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - frankmega
